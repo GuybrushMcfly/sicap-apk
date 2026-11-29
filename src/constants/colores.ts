@@ -18,7 +18,10 @@ export interface Paleta {
   sobreNaranja: string;
   naranjaSuave: string;
   naranjaFuerte: string;
-  // Iconos del menu y pestaña elegida, sobre naranja
+  // Globo de avisos
+  aviso: string;
+  sobreAviso: string;
+  // Dibujo de los iconos del menu, sobre naranja
   oscuroSobreNaranja: string;
   // Relieve de esos mismos elementos
   degradadoNaranja: string;
@@ -29,6 +32,9 @@ export interface Paleta {
   textoSuave: string;
   textoTenue: string;
   onda: string;
+  // Toque en la barra inferior y sombra que la separa del contenido
+  ondaNaranja: string;
+  sombraBarra: string;
   errorFondo: string;
   errorBorde: string;
   errorTexto: string;
@@ -56,6 +62,8 @@ export const claro: Paleta = {
   sobreNaranja: "#FFFFFF",
   naranjaSuave: "#FFEDD5",
   naranjaFuerte: "#C2410C",
+  aviso: "#DC2626",
+  sobreAviso: "#FFFFFF",
   oscuroSobreNaranja: "#0F172B",
   degradadoNaranja: DEGRADADO_NARANJA,
   relieveNaranja: RELIEVE_NARANJA,
@@ -66,6 +74,8 @@ export const claro: Paleta = {
   textoSuave: "#475569",
   textoTenue: "#64748B",
   onda: "rgba(15,23,42,0.10)",
+  ondaNaranja: "rgba(255,122,33,0.30)",
+  sombraBarra: "0px -6px 20px rgba(15,23,42,0.12)",
   errorFondo: "#FEE2E2",
   errorBorde: "#FCA5A5",
   errorTexto: "#991B1B",
@@ -98,6 +108,8 @@ export const oscuro: Paleta = {
   sobreNaranja: "#FFFFFF",
   naranjaSuave: "#4A2A12",
   naranjaFuerte: "#FDBA74",
+  aviso: "#DC2626",
+  sobreAviso: "#FFFFFF",
   oscuroSobreNaranja: "#0F172B",
   degradadoNaranja: DEGRADADO_NARANJA,
   relieveNaranja: RELIEVE_NARANJA,
@@ -107,6 +119,8 @@ export const oscuro: Paleta = {
   textoSuave: "#9AA6BD",
   textoTenue: "#7D889E",
   onda: "rgba(255,255,255,0.12)",
+  ondaNaranja: "rgba(255,122,33,0.30)",
+  sombraBarra: "0px -8px 24px rgba(0,0,0,0.40)",
   errorFondo: "#3B1620",
   errorBorde: "#B91C1C",
   errorTexto: "#FCA5A5",

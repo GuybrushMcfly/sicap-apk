@@ -6,11 +6,11 @@ import type { Paleta } from "@/constants/colores";
 import { useEstilos } from "@/hooks/useTema";
 
 // Todos los iconos del menu van en un circulo naranja SICaP, en los dos temas
-function Circulo({ icono }: { icono: Icono }) {
+function Circulo({ icono, grande = false }: { icono: Icono; grande?: boolean }) {
   const { colores, styles } = useEstilos(crearEstilos);
   return (
-    <View style={styles.circulo}>
-      <MaterialCommunityIcons name={icono} size={30} color={colores.oscuroSobreNaranja} />
+    <View style={[styles.circulo, grande && styles.circuloGrande]}>
+      <MaterialCommunityIcons name={icono} size={grande ? 36 : 30} color={colores.oscuroSobreNaranja} />
     </View>
   );
 }
@@ -32,7 +32,7 @@ interface Props {
   onPress: () => void;
 }
 
-// Boton de la grilla del inicio (de a tres por fila)
+// Boton de la grilla del inicio (de a dos por fila)
 export function BotonGrilla({ titulo, icono, cantidad = 0, onPress }: Props) {
   const { colores, styles } = useEstilos(crearEstilos);
   return (
@@ -44,7 +44,7 @@ export function BotonGrilla({ titulo, icono, cantidad = 0, onPress }: Props) {
         style={styles.boton}
       >
         <View>
-          <Circulo icono={icono} />
+          <Circulo icono={icono} grande />
           {cantidad > 0 && (
             <View style={styles.contadorEsquina}>
               <Contador cantidad={cantidad} />
@@ -84,6 +84,7 @@ const crearEstilos = (c: Paleta) => StyleSheet.create({
     backgroundImage: c.degradadoNaranja,
     boxShadow: `${c.relieveNaranja}, ${c.sombraNaranja}`,
   },
+  circuloGrande: { width: 76, height: 76, borderRadius: 38 },
   contador: {
     minWidth: 28,
     height: 28,
@@ -91,21 +92,21 @@ const crearEstilos = (c: Paleta) => StyleSheet.create({
     paddingHorizontal: 8,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: c.naranja,
+    backgroundColor: c.aviso,
   },
-  contadorTexto: { color: c.sobreNaranja, fontSize: 13, fontWeight: "700" },
-  // El borde del color del fondo separa el contador del circulo, que tambien es naranja
+  contadorTexto: { color: c.sobreAviso, fontSize: 13, fontWeight: "700" },
+  // El borde del color del fondo separa el contador del circulo
   contadorEsquina: {
     position: "absolute",
-    top: -8,
-    right: -12,
+    top: -6,
+    right: -10,
     borderRadius: 17,
     borderWidth: 3,
     borderColor: c.fondo,
   },
-  celda: { width: "33.333%", borderRadius: 18, overflow: "hidden" },
+  celda: { width: "50%", borderRadius: 18, overflow: "hidden" },
   boton: { flex: 1, alignItems: "center", gap: 8, paddingVertical: 10, paddingHorizontal: 4 },
-  botonTitulo: { color: c.texto, fontSize: 13, fontWeight: "700", textAlign: "center" },
+  botonTitulo: { color: c.texto, fontSize: 15, fontWeight: "700", textAlign: "center" },
   titulo: { color: c.texto, fontSize: 16, fontWeight: "700" },
   fila: {
     flexDirection: "row",

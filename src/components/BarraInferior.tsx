@@ -1,82 +1,85 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import type { BottomTabBarProps } from "expo-router/js-tabs";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { router, usePathname } from "expo-router";
+import { useEffect, useState } from "react";
+import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useSesion } from "@/contexts/Sesion";
 import type { Icono } from "@/lib/menu";
 import type { Paleta } from "@/constants/colores";
 import { useEstilos } from "@/hooks/useTema";
 
-const PESTANAS: Record<string, { titulo: string; icono: Icono }> = {
-  inicio: { titulo: "Inicio", icono: "home-outline" },
-  perfil: { titulo: "Perfil", icono: "account-outline" },
-};
+// Barra inferior a todo el ancho, como la web movil: ningun boton queda marcado.
+// En el inicio muestra "Perfil" y en el resto de las pantallas, "Volver".
+export function BarraInferior() {
+  const { styles } = useEstilos(crearEstilos);
+  const { bottom } = useSafeAreaInsets();
+  const { cerrar } = useSesion();
+  const enInicio = usePathname() === "/inicio";
+  const [conTeclado, setConTeclado] = useState(false);
 
-// Barra inferior unificada: las pestañas van juntas en una pildora y la elegida, en naranja
-export function BarraInferior({ state, emitter, navigateToTab, insets }: BottomTabBarProps) {
-  const { colores, styles } = useEstilos(crearEstilos);
+  // Con el teclado abierto se esconde para dejarle lugar al formulario
+  useEffect(() => {
+    const abrir = Keyboard.addListener("keyboardDidShow", () => setConTeclado(true));
+    const cerrarTeclado = Keyboard.addListener("keyboardDidHide", () => setConTeclado(false));
+    return () => {
+      abrir.remove();
+      cerrarTeclado.remove();
+    };
+  }, []);
+
+  if (conTeclado) return null;
 
   return (
-    <View style={[styles.marco, { paddingBottom: insets.bottom + 12 }]}>
-      <View style={styles.pildora}>
-        {state.routes.map((ruta, i) => {
-          const pestana = PESTANAS[ruta.name];
-          if (!pestana) return null;
-          const elegida = i === state.index;
-          const color = elegida ? colores.oscuroSobreNaranja : colores.textoSuave;
+    <View style={[styles.barra, { paddingBottom: bottom + 8 }]}>
+      <Boton
+        titulo="Menú"
+        icono="view-grid-outline"
+        onPress={() => {
+          if (!enInicio) router.dismissTo("/inicio");
+        }}
+      />
+      {enInicio ? (
+        <Boton titulo="Perfil" icono="account-outline" onPress={() => router.push("/perfil")} />
+      ) : (
+        <Boton titulo="Volver" icono="arrow-left" onPress={() => router.back()} />
+      )}
+      <Boton titulo="Salir" icono="logout" onPress={cerrar} />
+    </View>
+  );
+}
 
-          const tocar = () => {
-            const evento = emitter.emit({ type: "tabPress", target: ruta.key, canPreventDefault: true });
-            if (!elegida && !evento.defaultPrevented) navigateToTab(ruta.key);
-          };
-
-          return (
-            <View key={ruta.key} style={[styles.pestanaMarco, elegida && styles.marcoElegido]}>
-              <Pressable
-                onPress={tocar}
-                android_ripple={{ color: colores.onda }}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: elegida }}
-                style={[styles.pestana, elegida && styles.pestanaElegida]}
-              >
-                <MaterialCommunityIcons name={pestana.icono} size={22} color={color} />
-                <Text style={[styles.titulo, { color }]}>{pestana.titulo}</Text>
-              </Pressable>
-            </View>
-          );
-        })}
-      </View>
+function Boton({ titulo, icono, onPress }: { titulo: string; icono: Icono; onPress: () => void }) {
+  const { colores, styles } = useEstilos(crearEstilos);
+  return (
+    <View style={styles.marco}>
+      <Pressable
+        onPress={onPress}
+        android_ripple={{ color: colores.ondaNaranja }}
+        accessibilityRole="button"
+        style={styles.boton}
+      >
+        <MaterialCommunityIcons name={icono} size={22} color={colores.texto} />
+        <Text style={styles.titulo}>{titulo}</Text>
+      </Pressable>
     </View>
   );
 }
 
 const crearEstilos = (c: Paleta) => StyleSheet.create({
-  marco: { alignItems: "center", paddingTop: 8, backgroundColor: c.fondo },
-  pildora: {
+  barra: {
     flexDirection: "row",
-    gap: 4,
-    padding: 6,
-    borderRadius: 34,
-    borderWidth: 1,
+    gap: 8,
+    paddingTop: 8,
+    paddingHorizontal: 14,
+    borderTopWidth: 1,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderColor: c.borde,
     backgroundColor: c.superficie,
-    elevation: 3,
+    boxShadow: c.sombraBarra,
   },
-  pestanaMarco: { borderRadius: 24, overflow: "hidden" },
-  pestana: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    minHeight: 48,
-    paddingHorizontal: 22,
-  },
-  marcoElegido: { boxShadow: c.sombraNaranja },
-  // La sombra exterior va en el marco porque este la recortaria
-  pestanaElegida: {
-    borderRadius: 24,
-    backgroundColor: c.naranja,
-    backgroundImage: c.degradadoNaranja,
-    boxShadow: c.relieveNaranja,
-  },
-  titulo: { fontSize: 14, fontWeight: "700" },
+  marco: { flex: 1, borderRadius: 18, overflow: "hidden" },
+  boton: { minHeight: 58, alignItems: "center", justifyContent: "center", gap: 4 },
+  titulo: { color: c.texto, fontSize: 12, fontWeight: "700" },
 });

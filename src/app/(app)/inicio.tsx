@@ -68,5 +68,5 @@ export default function Inicio() {
 const crearEstilos = (c: Paleta) => StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: c.fondo },
   contenido: { padding: 16, paddingTop: 24, gap: 16 },
-  grilla: { flexDirection: "row", flexWrap: "wrap", rowGap: 20 },
+  grilla: { flexDirection: "row", flexWrap: "wrap", rowGap: 24 },
 });

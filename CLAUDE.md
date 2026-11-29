@@ -40,7 +40,7 @@ Repo hermano (carpeta `../sicap-next`). Es el **servidor** de la app: login, ses
 
 ```
 src/
-├── app/            # Rutas (expo-router): login, pestañas Inicio y Perfil, carpetas y acciones
+├── app/            # Rutas (expo-router): login, inicio, perfil, carpetas y acciones
 ├── pantallas/      # Una pantalla por acción del menú
 ├── components/     # Controles, formulario de login, menú, tarjetas, buscador de persona
 ├── contexts/       # Sesion (inactividad, keepalive) y Datos (menú y contadores)
@@ -64,10 +64,11 @@ scripts/publicar.mjs  # Publica una actualización (EAS Update)
 
 - Tema claro u oscuro según el teléfono (`useColores` / `useEstilos`), incluido el login: en claro queda el mismo diseño oscuro con los campos blancos. Logo original de la web; sin "¿Olvidaste tu contraseña?".
 - Botones del menú **sin subtítulos**.
-- Inicio en **grilla** de tres por fila; dentro de las carpetas, lista.
+- Inicio en **grilla** de dos por fila; dentro de las carpetas, lista.
 - Iconos del menú en **círculos naranja SICaP** con el dibujo oscuro, en claro y en oscuro: sin un color por módulo.
-- Barra inferior **unificada** (`src/components/BarraInferior.tsx`): Inicio y Perfil juntos en una píldora, la elegida en naranja.
-- Relieve (`degradadoNaranja`, `relieveNaranja` y `sombraNaranja`) solo en los iconos del menú y la pestaña elegida.
+- Barra inferior **a todo el ancho** en todas las pantallas (`src/components/BarraInferior.tsx`), como la web móvil: Menú, Perfil (en el inicio) o Volver (en el resto) y Salir. Ningún botón marcado; el naranja aparece al tocar.
+- Relieve (`degradadoNaranja`, `relieveNaranja` y `sombraNaranja`) solo en los iconos del menú.
+- Globos de avisos en **rojo** con el número en blanco.
 - Filtros con **desplegables** (`Desplegable`, `DesplegableMultiple`), como en la web; no chips donde la web usa una lista.
 - Textos en voseo, salvo el relevamiento, que va de **usted**.
 - No inventar nombres de botones: usar los de la web; si no existe, preguntar.
@@ -95,7 +96,6 @@ scripts/publicar.mjs  # Publica una actualización (EAS Update)
 ## 8. Pendientes
 
 - **Notificaciones push:** diseño anotado, sin empezar. `.claude/specs/notificaciones-push.md`.
-- Barra inferior dentro de carpetas y pantallas: sin decidir.
 - Relevamiento: el filtro "Ruta" usa chips; en la web es un desplegable.
 
 ## Mantenimiento
