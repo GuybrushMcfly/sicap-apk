@@ -83,6 +83,7 @@ scripts/publicar.mjs  # Publica una actualización (EAS Update)
 | Pantallas, textos, colores, lógica | `npm run publicar -- "Qué cambia"` (se descarga al abrir la app y se ve la vez siguiente) |
 | Paquete con código nativo, ícono, nombre, permisos o versión de Expo | Subir `version` en `app.json`, `npx eas-cli build --platform android --profile preview` e instalar el APK |
 
+- El APK se compila solo para ARM (`ORG_GRADLE_PROJECT_reactNativeArchitectures` en `eas.json`): no corre en emuladores `x86`.
 - **No usar `eas update` suelto:** tomaría la dirección local de `.env.local`. El script usa la de `eas.json`.
 - `runtimeVersion` sigue a `version`: si cambia algo nativo y no se sube la versión, un APK viejo puede recibir una actualización que no soporta y cerrarse.
 - La firma de Android la guarda Expo; todas las versiones usan la misma, por eso se instalan encima.
@@ -90,7 +91,6 @@ scripts/publicar.mjs  # Publica una actualización (EAS Update)
 ## 8. Pendientes
 
 - **Notificaciones push:** diseño anotado, sin empezar. `.claude/specs/notificaciones-push.md`.
-- Ícono y pantalla de inicio: siguen con el libro naranja, no con el logo del login.
 - Barra inferior dentro de carpetas y pantallas: sin decidir.
 - Relevamiento: el filtro "Ruta" usa chips; en la web es un desplegable.
 

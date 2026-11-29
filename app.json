@@ -2,9 +2,9 @@
   "expo": {
     "name": "SICaP",
     "slug": "sicap-apk",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo-login.png",
     "scheme": "sicap",
     "userInterfaceStyle": "automatic",
     "runtimeVersion": {
@@ -16,7 +16,7 @@
     "android": {
       "package": "ar.sicap.gestion",
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#0F172B",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
@@ -31,11 +31,11 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#FFFFFF",
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 180,
+          "image": "./assets/images/logo-login.png",
+          "imageWidth": 170,
           "dark": {
             "backgroundColor": "#0F172B",
-            "image": "./assets/images/splash-icon.png"
+            "image": "./assets/images/logo-login.png"
           }
         }
       ]
