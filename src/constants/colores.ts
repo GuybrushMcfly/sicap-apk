@@ -1,4 +1,11 @@
 // Paletas de SICaP. La app usa la que corresponda al tema del telefono.
+
+// Naranja SICaP con la luz arriba a la izquierda
+const DEGRADADO_NARANJA = "radial-gradient(circle at 35% 25%, #FFAA6B 0%, #FF7A21 50%, #DB5A0A 100%)";
+// Filo de luz arriba y sombra interna abajo (Android 10 o superior)
+const RELIEVE_NARANJA =
+  "inset 0px 2px 2px rgba(255,255,255,0.45), inset 0px -4px 6px rgba(124,45,0,0.45)";
+
 export type Tono = "naranja" | "verde" | "azul" | "rojo" | "gris";
 
 export interface Paleta {
@@ -11,6 +18,12 @@ export interface Paleta {
   sobreNaranja: string;
   naranjaSuave: string;
   naranjaFuerte: string;
+  // Iconos del menu y pestaña elegida, sobre naranja
+  oscuroSobreNaranja: string;
+  // Relieve de esos mismos elementos
+  degradadoNaranja: string;
+  relieveNaranja: string;
+  sombraNaranja: string;
   texto: string;
   textoMedio: string;
   textoSuave: string;
@@ -43,6 +56,11 @@ export const claro: Paleta = {
   sobreNaranja: "#FFFFFF",
   naranjaSuave: "#FFEDD5",
   naranjaFuerte: "#C2410C",
+  oscuroSobreNaranja: "#0F172B",
+  degradadoNaranja: DEGRADADO_NARANJA,
+  relieveNaranja: RELIEVE_NARANJA,
+  // En claro la sombra va mas suave
+  sombraNaranja: "0px 5px 8px rgba(15,23,42,0.25)",
   texto: "#1E293B",
   textoMedio: "#334155",
   textoSuave: "#475569",
@@ -80,6 +98,10 @@ export const oscuro: Paleta = {
   sobreNaranja: "#FFFFFF",
   naranjaSuave: "#4A2A12",
   naranjaFuerte: "#FDBA74",
+  oscuroSobreNaranja: "#0F172B",
+  degradadoNaranja: DEGRADADO_NARANJA,
+  relieveNaranja: RELIEVE_NARANJA,
+  sombraNaranja: "0px 6px 10px rgba(0,0,0,0.45)",
   texto: "#F1F5F9",
   textoMedio: "#CBD5E1",
   textoSuave: "#9AA6BD",

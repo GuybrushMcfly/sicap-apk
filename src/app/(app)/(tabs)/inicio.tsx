@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Boton } from "@/components/Formulario";
 import { Mensaje } from "@/components/Controles";
-import { TarjetaModulo } from "@/components/Menu";
+import { BotonGrilla } from "@/components/Menu";
 import { useDatos } from "@/contexts/Datos";
 import type { Accion } from "@/lib/menu";
 import { entradasInicio, rutaModulo } from "@/lib/menu";
@@ -39,22 +39,20 @@ export default function Inicio() {
           <View style={styles.grilla}>
             {entradas.map((e) =>
               e.tipo === "modulo" ? (
-                <TarjetaModulo
+                <BotonGrilla
                   key={e.modulo.id}
                   titulo={e.modulo.titulo}
                   icono={e.modulo.icono}
-                  tono={e.modulo.tono}
                   cantidad={contar(e.acciones)}
                   onPress={() =>
                     router.push({ pathname: "/modulo/[modulo]", params: { modulo: rutaModulo(e.modulo) } })
                   }
                 />
               ) : (
-                <TarjetaModulo
+                <BotonGrilla
                   key={e.accion.id}
                   titulo={e.accion.titulo}
                   icono={e.accion.icono}
-                  tono={e.accion.tono}
                   cantidad={contar([e.accion])}
                   onPress={() => router.push({ pathname: "/accion/[id]", params: { id: e.accion.id } })}
                 />
@@ -70,5 +68,5 @@ export default function Inicio() {
 const crearEstilos = (c: Paleta) => StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: c.fondo },
   contenido: { padding: 16, paddingTop: 24, gap: 16 },
-  grilla: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  grilla: { flexDirection: "row", flexWrap: "wrap", rowGap: 20 },
 });

@@ -27,7 +27,6 @@ export default function PantallaModulo() {
               <FilaAccion
                 titulo={a.titulo}
                 icono={a.icono}
-                tono={a.tono}
                 cantidad={a.alerta ? totales[a.alerta] : 0}
                 onPress={() => router.push({ pathname: "/accion/[id]", params: { id: a.id } })}
               />

@@ -1,8 +1,6 @@
 import type { ComponentProps } from "react";
 import type { MaterialCommunityIcons } from "@expo/vector-icons";
 
-import type { Tono } from "@/constants/colores";
-
 export type Icono = ComponentProps<typeof MaterialCommunityIcons>["name"];
 
 export interface Accion {
@@ -13,7 +11,6 @@ export interface Accion {
   titulo: string;
   descripcion: string;
   icono: Icono;
-  tono: Tono;
   // Nombre de la alerta de alertas_gestion() que da el contador
   alerta?: string;
 }
@@ -23,35 +20,31 @@ export interface Modulo {
   titulo: string;
   descripcion: string;
   icono: Icono;
-  tono: Tono;
   // Se muestra como carpeta aunque tenga una sola accion
   siempre?: boolean;
   // Para la ruta de la carpeta cuando el id no sirve (lleva "/")
   slug?: string;
 }
 
-// Mismos titulos, colores y orden que la version movil web (lib/accesosMovil.ts de sicap-next)
+// Mismos titulos y orden que la version movil web (lib/accesosMovil.ts de sicap-next)
 export const MODULOS: Modulo[] = [
   {
     id: "Inscripciones",
     titulo: "Inscripciones",
     descripcion: "Nuevas inscripciones y búsqueda",
     icono: "file-account-outline",
-    tono: "azul",
   },
   {
     id: "Comisiones",
     titulo: "Comisiones",
     descripcion: "Editar y cerrar comisiones",
     icono: "calendar-month-outline",
-    tono: "naranja",
   },
   {
     id: "Tramos",
     titulo: "Tramos",
     descripcion: "Postulaciones a tramo",
     icono: "chart-bar",
-    tono: "azul",
     siempre: true,
   },
   {
@@ -60,7 +53,6 @@ export const MODULOS: Modulo[] = [
     titulo: "Estadísticas/Informes",
     descripcion: "Métricas de capacitación",
     icono: "chart-bar",
-    tono: "verde",
     siempre: true,
   },
   {
@@ -68,7 +60,6 @@ export const MODULOS: Modulo[] = [
     titulo: "Zona Gestión",
     descripcion: "Alertas y uso del sistema",
     icono: "briefcase-outline",
-    tono: "azul",
     siempre: true,
   },
   {
@@ -76,7 +67,6 @@ export const MODULOS: Modulo[] = [
     titulo: "Configuración",
     descripcion: "Claves y roles de usuarios",
     icono: "cog-outline",
-    tono: "rojo",
   },
 ];
 
@@ -90,7 +80,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Inscripciones nuevas",
     descripcion: "Inscripciones pendientes de control",
     icono: "account-plus-outline",
-    tono: "azul",
     alerta: "Inscripciones nuevas",
   },
   {
@@ -100,7 +89,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Ver inscripciones",
     descripcion: "Buscar por actividad, comisión, fecha o agente",
     icono: "magnify",
-    tono: "gris",
   },
   {
     id: "editar-comisiones",
@@ -109,7 +97,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Editar comisiones",
     descripcion: "Buscar una comisión y cambiar sus datos",
     icono: "pencil-outline",
-    tono: "azul",
   },
   {
     id: "cerrar-comisiones",
@@ -118,7 +105,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Cerrar comisiones",
     descripcion: "Comisiones pendientes de cierre",
     icono: "lock-outline",
-    tono: "naranja",
     alerta: "Comisiones para cerrar",
   },
   {
@@ -128,7 +114,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Ver postulaciones",
     descripcion: "Postulaciones a tramo: resumen o tarjetas",
     icono: "clipboard-list-outline",
-    tono: "azul",
   },
   {
     id: "ver-creditos",
@@ -137,7 +122,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Ver créditos",
     descripcion: "Situación de carrera y estado de créditos de un agente",
     icono: "hand-coin-outline",
-    tono: "verde",
   },
   {
     id: "historial",
@@ -146,7 +130,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Mi historial de capacitación",
     descripcion: "Actividades de capacitación realizadas",
     icono: "history",
-    tono: "azul",
   },
   {
     id: "relevamiento",
@@ -155,7 +138,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Relevamiento de capacitación",
     descripcion: "Completar el relevamiento de necesidades de su área",
     icono: "clipboard-text-outline",
-    tono: "naranja",
   },
   {
     id: "metricas-cursos",
@@ -164,7 +146,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Ver métricas cursos",
     descripcion: "Resumen de capacitaciones por año y organismo",
     icono: "chart-bar",
-    tono: "verde",
   },
   {
     id: "uso-apps",
@@ -173,7 +154,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Uso de apps",
     descripcion: "Últimos ingresos y a qué app entraron",
     icono: "pulse",
-    tono: "azul",
   },
   {
     id: "blanquear-password",
@@ -182,7 +162,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Blanquear password",
     descripcion: "Generar una clave temporal para un agente",
     icono: "key-variant",
-    tono: "rojo",
   },
   {
     id: "asignar-roles",
@@ -191,7 +170,6 @@ export const ACCIONES: Accion[] = [
     titulo: "Asignar roles",
     descripcion: "Ver y cambiar los roles de un usuario",
     icono: "account-group-outline",
-    tono: "verde",
   },
 ];
 

@@ -2,20 +2,21 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import type { Icono } from "@/lib/menu";
-import type { Paleta, Tono } from "@/constants/colores";
+import type { Paleta } from "@/constants/colores";
 import { useEstilos } from "@/hooks/useTema";
 
-function Circulo({ icono, tono }: { icono: Icono; tono: Tono }) {
+// Todos los iconos del menu van en un circulo naranja SICaP, en los dos temas
+function Circulo({ icono }: { icono: Icono }) {
   const { colores, styles } = useEstilos(crearEstilos);
   return (
-    <View style={[styles.circulo, { backgroundColor: colores.tonos[tono].fondo }]}>
-      <MaterialCommunityIcons name={icono} size={28} color={colores.tonos[tono].icono} />
+    <View style={styles.circulo}>
+      <MaterialCommunityIcons name={icono} size={30} color={colores.oscuroSobreNaranja} />
     </View>
   );
 }
 
 function Contador({ cantidad }: { cantidad: number }) {
-  const { colores, styles } = useEstilos(crearEstilos);
+  const { styles } = useEstilos(crearEstilos);
   if (cantidad <= 0) return null;
   return (
     <View style={styles.contador}>
@@ -27,33 +28,42 @@ function Contador({ cantidad }: { cantidad: number }) {
 interface Props {
   titulo: string;
   icono: Icono;
-  tono: Tono;
   cantidad?: number;
   onPress: () => void;
 }
 
-// Tarjeta de modulo (inicio, de a dos por fila)
-export function TarjetaModulo({ titulo, icono, tono, cantidad = 0, onPress }: Props) {
+// Boton de la grilla del inicio (de a tres por fila)
+export function BotonGrilla({ titulo, icono, cantidad = 0, onPress }: Props) {
   const { colores, styles } = useEstilos(crearEstilos);
   return (
-    <View style={styles.tarjetaMarco}>
-      <Pressable onPress={onPress} android_ripple={{ color: colores.onda }} style={styles.tarjeta}>
-        <View style={styles.tarjetaCabecera}>
-          <Circulo icono={icono} tono={tono} />
-          <Contador cantidad={cantidad} />
+    <View style={styles.celda}>
+      <Pressable
+        onPress={onPress}
+        android_ripple={{ color: colores.onda }}
+        accessibilityRole="button"
+        style={styles.boton}
+      >
+        <View>
+          <Circulo icono={icono} />
+          {cantidad > 0 && (
+            <View style={styles.contadorEsquina}>
+              <Contador cantidad={cantidad} />
+            </View>
+          )}
         </View>
-        <Text style={styles.titulo}>{titulo}</Text>
+        {/* El espacio de ancho cero deja cortar el renglon despues de la barra */}
+        <Text style={styles.botonTitulo}>{titulo.replace("/", "/\u200B")}</Text>
       </Pressable>
     </View>
   );
 }
 
 // Fila de una accion, estilo lista de Android
-export function FilaAccion({ titulo, icono, tono, cantidad = 0, onPress }: Props) {
+export function FilaAccion({ titulo, icono, cantidad = 0, onPress }: Props) {
   const { colores, styles } = useEstilos(crearEstilos);
   return (
     <Pressable onPress={onPress} android_ripple={{ color: colores.onda }} style={styles.fila}>
-      <Circulo icono={icono} tono={tono} />
+      <Circulo icono={icono} />
       <View style={styles.filaTextos}>
         <Text style={styles.titulo}>{titulo}</Text>
       </View>
@@ -64,7 +74,16 @@ export function FilaAccion({ titulo, icono, tono, cantidad = 0, onPress }: Props
 }
 
 const crearEstilos = (c: Paleta) => StyleSheet.create({
-  circulo: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
+  circulo: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: c.naranja,
+    backgroundImage: c.degradadoNaranja,
+    boxShadow: `${c.relieveNaranja}, ${c.sombraNaranja}`,
+  },
   contador: {
     minWidth: 28,
     height: 28,
@@ -75,21 +94,18 @@ const crearEstilos = (c: Paleta) => StyleSheet.create({
     backgroundColor: c.naranja,
   },
   contadorTexto: { color: c.sobreNaranja, fontSize: 13, fontWeight: "700" },
-  tarjetaMarco: {
-    flexBasis: "45%",
-    flexGrow: 1,
-    borderRadius: 20,
-    overflow: "hidden",
-    elevation: 1,
-    backgroundColor: c.superficie,
+  // El borde del color del fondo separa el contador del circulo, que tambien es naranja
+  contadorEsquina: {
+    position: "absolute",
+    top: -8,
+    right: -12,
+    borderRadius: 17,
+    borderWidth: 3,
+    borderColor: c.fondo,
   },
-  tarjeta: { flex: 1, padding: 16, gap: 6, minHeight: 128 },
-  tarjetaCabecera: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 8,
-  },
+  celda: { width: "33.333%", borderRadius: 18, overflow: "hidden" },
+  boton: { flex: 1, alignItems: "center", gap: 8, paddingVertical: 10, paddingHorizontal: 4 },
+  botonTitulo: { color: c.texto, fontSize: 13, fontWeight: "700", textAlign: "center" },
   titulo: { color: c.texto, fontSize: 16, fontWeight: "700" },
   fila: {
     flexDirection: "row",

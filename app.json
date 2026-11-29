@@ -2,9 +2,9 @@
   "expo": {
     "name": "SICaP",
     "slug": "sicap-apk",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
-    "icon": "./assets/images/logo-login.png",
+    "icon": "./assets/images/icon.png",
     "scheme": "sicap",
     "userInterfaceStyle": "automatic",
     "runtimeVersion": {
@@ -16,8 +16,9 @@
     "android": {
       "package": "ar.sicap.gestion",
       "adaptiveIcon": {
-        "backgroundColor": "#0F172B",
-        "foregroundImage": "./assets/images/android-icon-foreground.png"
+        "backgroundImage": "./assets/images/adaptive-background.png",
+        "foregroundImage": "./assets/images/adaptive-foreground.png",
+        "monochromeImage": "./assets/images/adaptive-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },

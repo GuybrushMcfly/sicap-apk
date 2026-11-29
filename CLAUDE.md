@@ -64,6 +64,10 @@ scripts/publicar.mjs  # Publica una actualización (EAS Update)
 
 - Tema claro u oscuro según el teléfono (`useColores` / `useEstilos`), incluido el login: en claro queda el mismo diseño oscuro con los campos blancos. Logo original de la web; sin "¿Olvidaste tu contraseña?".
 - Botones del menú **sin subtítulos**.
+- Inicio en **grilla** de tres por fila; dentro de las carpetas, lista.
+- Iconos del menú en **círculos naranja SICaP** con el dibujo oscuro, en claro y en oscuro: sin un color por módulo.
+- Barra inferior **unificada** (`src/components/BarraInferior.tsx`): Inicio y Perfil juntos en una píldora, la elegida en naranja.
+- Relieve (`degradadoNaranja`, `relieveNaranja` y `sombraNaranja`) solo en los iconos del menú y la pestaña elegida.
 - Filtros con **desplegables** (`Desplegable`, `DesplegableMultiple`), como en la web; no chips donde la web usa una lista.
 - Textos en voseo, salvo el relevamiento, que va de **usted**.
 - No inventar nombres de botones: usar los de la web; si no existe, preguntar.
