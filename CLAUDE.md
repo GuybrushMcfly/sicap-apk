@@ -67,7 +67,7 @@ scripts/publicar.mjs  # Publica una actualización (EAS Update)
 - Inicio en **grilla** de dos por fila; dentro de las carpetas, lista.
 - Iconos del menú en **círculos naranja SICaP** con el dibujo oscuro, en claro y en oscuro: sin un color por módulo.
 - Barra inferior **a todo el ancho** en todas las pantallas (`src/components/BarraInferior.tsx`), como la web móvil: Menú, Perfil (en el inicio) o Volver (en el resto) y Salir. Ningún botón marcado; el naranja aparece al tocar.
-- Relieve (`degradadoNaranja`, `relieveNaranja` y `sombraNaranja`) solo en los iconos del menú.
+- Relieve (`degradadoNaranja`, `relieveNaranja` y `sombraNaranja`) solo en los iconos del menú; el degradado, además, en la cabecera de la tarjeta de Ver datos agentes.
 - Globos de avisos en **rojo** con el número en blanco.
 - Filtros con **desplegables** (`Desplegable`, `DesplegableMultiple`), como en la web; no chips donde la web usa una lista.
 - Textos en voseo, salvo el relevamiento, que va de **usted**.

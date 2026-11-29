@@ -124,6 +124,14 @@ export const ACCIONES: Accion[] = [
     icono: "hand-coin-outline",
   },
   {
+    id: "ver-datos-agentes",
+    modulo: "Personal",
+    accion: "Ver datos agentes",
+    titulo: "Ver datos agentes",
+    descripcion: "Datos y actividad de un agente",
+    icono: "account-multiple-outline",
+  },
+  {
     id: "historial",
     modulo: "Capacitaciones",
     accion: "Ver historial",
