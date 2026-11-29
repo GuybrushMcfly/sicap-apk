@@ -90,16 +90,6 @@ function texto(v: unknown): string {
 
 const fecha = (v: string | null) => formatFecha(v) || "—";
 
-// "PEREZ, JUAN CARLOS" -> "PJ"
-function iniciales(apellidoNombre: string): string {
-  return apellidoNombre
-    .split(",")
-    .map((parte) => parte.trim().charAt(0))
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
-}
-
 // Años cumplidos a hoy en Argentina; las dos fechas son "AAAA-MM-DD"
 function calcularEdad(nacimiento: unknown): number | null {
   if (typeof nacimiento !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(nacimiento)) return null;
@@ -205,7 +195,7 @@ export function VerDatosAgentes() {
   );
 }
 
-// Cabecera con iniciales, tres datos de carrera y los datos de contacto
+// Cabecera con el nombre, tres datos de carrera y los datos de contacto
 function TarjetaAgente({ agente, ficha }: { agente: Agente; ficha: Ficha | null }) {
   const { colores, styles } = useEstilos(crearEstilos);
   const [copiado, setCopiado] = useState(false);
@@ -241,9 +231,6 @@ function TarjetaAgente({ agente, ficha }: { agente: Agente; ficha: Ficha | null 
   return (
     <View style={styles.ficha}>
       <View style={styles.encabezado}>
-        <View style={styles.avatar}>
-          <Text style={styles.avatarTexto}>{iniciales(agente.apellido_nombre)}</Text>
-        </View>
         <View style={styles.textos}>
           <Text style={styles.nombre}>{agente.apellido_nombre}</Text>
           <Text style={styles.cuil}>CUIL {agente.cuil}</Text>
@@ -535,15 +522,6 @@ const crearEstilos = (c: Paleta) =>
       backgroundColor: c.naranja,
       backgroundImage: c.degradadoNaranja,
     },
-    avatar: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: c.sobreNaranja,
-    },
-    avatarTexto: { color: c.oscuroSobreNaranja, fontSize: 16, fontWeight: "800" },
     nombre: { color: c.oscuroSobreNaranja, fontSize: 18, fontWeight: "700" },
     cuil: { color: c.oscuroSobreNaranja, fontSize: 14 },
     copiar: {
@@ -589,14 +567,15 @@ const crearEstilos = (c: Paleta) =>
     },
     numeroEtiqueta: { color: c.textoMedio, fontSize: 14 },
     numeroValor: { flexShrink: 1, color: c.texto, fontSize: 15, fontWeight: "700", textAlign: "right" },
+    // Franja naranja con texto oscuro: se distingue en los dos temas
     subtitulo: {
-      color: c.textoSuave,
+      color: c.oscuroSobreNaranja,
       fontSize: 12,
       fontWeight: "700",
       letterSpacing: 0.5,
       paddingHorizontal: 16,
       paddingVertical: 8,
-      backgroundColor: c.campo,
+      backgroundColor: c.naranja,
     },
     item: { gap: 2, paddingHorizontal: 16, paddingVertical: 10 },
     itemTitulo: { color: c.texto, fontSize: 14, fontWeight: "700" },
