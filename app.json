@@ -2,11 +2,17 @@
   "expo": {
     "name": "SICaP",
     "slug": "sicap-apk",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "sicap",
     "userInterfaceStyle": "automatic",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/fd5d226c-dc3e-4a36-86d6-dad5b65f4a9b"
+    },
     "android": {
       "package": "ar.sicap.gestion",
       "adaptiveIcon": {
@@ -20,6 +26,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-secure-store",
       [
         "expo-splash-screen",
         {
@@ -36,6 +43,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "fd5d226c-dc3e-4a36-86d6-dad5b65f4a9b"
+      }
     }
   }
 }

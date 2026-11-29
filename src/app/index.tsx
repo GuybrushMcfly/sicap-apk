@@ -1,12 +1,24 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
-import { useState } from "react";
-import { ActivityIndicator, Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Aviso, Boton, Campo } from "@/components/Formulario";
 import { useSesion } from "@/contexts/Sesion";
 import { api, leerJson } from "@/lib/api";
 import { validarCuil } from "@/lib/cuil";
+import { cuilConHuella, leerHuella, ofrecerHuella, puedeUsarHuella, quitarHuella } from "@/lib/huella";
+import type { Credenciales } from "@/lib/huella";
 import { login } from "@/constants/colores";
 import { useColores } from "@/hooks/useTema";
 
@@ -34,28 +46,34 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [exito, setExito] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+  // CUIL con el ingreso por huella activado en este telefono
+  const [cuilHuella, setCuilHuella] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (puedeUsarHuella()) cuilConHuella().then(setCuilHuella).catch(() => {});
+  }, []);
+
+  const olvidarHuella = async () => {
+    await quitarHuella().catch(() => {});
+    setCuilHuella(null);
+  };
 
   const camposCompletos = cuil.length > 0 && clave.length > 0;
   const claveValida = REQUISITOS.every((r) => r.cumple(claveNueva));
   const coinciden = claveNueva.length > 0 && claveNueva === confirmacion;
 
-  const ingresar = async () => {
-    if (!camposCompletos || cargando) return;
-    setError(null);
-    setExito(null);
-
-    if (!validarCuil(cuil)) {
-      setError("El CUIL/CUIT debe tener 11 dígitos válidos.");
-      return;
-    }
-
+  const enviarLogin = async (credenciales: Credenciales, conHuella: boolean) => {
     setCargando(true);
     try {
-      const res = await api("/api/login", { cuil, password: clave });
+      const res = await api("/api/login", { cuil: credenciales.cuil, password: credenciales.clave });
       const datos = await leerJson<RespuestaLogin>(res);
 
       if (!res.ok) {
-        if (res.status === 403) {
+        if (conHuella && res.status === 401) {
+          // Un solo intento: reintentar con la clave vieja suma para el bloqueo
+          await olvidarHuella();
+          setError("La contraseña guardada ya no sirve. Ingresá con tu contraseña para volver a activar la huella.");
+        } else if (res.status === 403) {
           setError("Acceso no autorizado.");
         } else if (res.status === 429) {
           setError(datos.error || "Demasiados intentos. Intentá más tarde.");
@@ -72,12 +90,15 @@ export default function Login() {
       }
 
       if (datos.requirePasswordChange) {
+        // La contraseña va a cambiar: la guardada deja de servir
+        if (cuilHuella === credenciales.cuil) await olvidarHuella();
         setClaveNueva("");
         setConfirmacion("");
         setModoCambio(true);
         return;
       }
 
+      if (!conHuella) await ofrecerHuella(credenciales);
       setClave("");
       iniciar();
     } catch {
@@ -85,6 +106,41 @@ export default function Login() {
     } finally {
       setCargando(false);
     }
+  };
+
+  const ingresar = async () => {
+    if (!camposCompletos || cargando) return;
+    setError(null);
+    setExito(null);
+
+    if (!validarCuil(cuil)) {
+      setError("El CUIL/CUIT debe tener 11 dígitos válidos.");
+      return;
+    }
+
+    await enviarLogin({ cuil, clave }, false);
+  };
+
+  const entrarConHuella = async () => {
+    if (cargando) return;
+    setError(null);
+    setExito(null);
+
+    let guardada: Credenciales | null;
+    try {
+      guardada = await leerHuella();
+    } catch {
+      setError("No se pudo validar la huella. Podés ingresar con tu contraseña.");
+      return;
+    }
+
+    if (!guardada) {
+      await olvidarHuella();
+      setError("Cambiaron las huellas del teléfono. Ingresá con tu contraseña para volver a activarla.");
+      return;
+    }
+
+    await enviarLogin(guardada, true);
   };
 
   const cambiarClave = async () => {
@@ -169,6 +225,19 @@ export default function Login() {
                   onPress={ingresar}
                   deshabilitado={cargando || !camposCompletos}
                 />
+                {cuilHuella && (
+                  <View style={styles.huellaMarco}>
+                    <Pressable
+                      onPress={entrarConHuella}
+                      disabled={cargando}
+                      android_ripple={{ color: "rgba(255,255,255,0.15)" }}
+                      style={styles.huella}
+                    >
+                      <MaterialCommunityIcons name="fingerprint" size={26} color={login.ambar} />
+                      <Text style={styles.huellaTexto}>Entrar con huella</Text>
+                    </Pressable>
+                  </View>
+                )}
               </>
             ) : (
               <>
@@ -233,6 +302,9 @@ const styles = StyleSheet.create({
   rosa: { color: login.rosa },
   formulario: { gap: 18 },
   texto: { color: login.textoMedio, fontSize: 14 },
+  huellaMarco: { borderRadius: 29, borderWidth: 1, borderColor: login.borde, overflow: "hidden" },
+  huella: { height: 56, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  huellaTexto: { color: login.texto, fontSize: 16, fontWeight: "700" },
   requisitos: { gap: 4, borderRadius: 12, borderWidth: 1, borderColor: login.borde, padding: 14 },
   cumple: { color: login.cumple, fontSize: 14 },
   pendiente: { color: login.textoSuave, fontSize: 14 },
