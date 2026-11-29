@@ -13,7 +13,7 @@
 | Comisiones | Cerrar comisiones | Comisiones · Cerrar comisiones | `CerrarComisiones.tsx` | **Sí** |
 | Tramos | Ver postulaciones | Tramos · Ver postulaciones | `VerPostulaciones.tsx` | No |
 | (suelta) | Ver créditos | Créditos/Evaluaciones · Ver créditos | `VerCreditos.tsx` | No |
-| (suelta) | Ver datos agentes | Personal · Ver datos agentes | `VerDatosAgentes.tsx` | No |
+| Personal | Ver datos agentes | Personal · Ver datos agentes | `VerDatosAgentes.tsx` | No |
 | (suelta) | Mi historial de capacitación | Capacitaciones · Ver historial | `Historial.tsx` | No |
 | (suelta) | Relevamiento de capacitación | Relevamiento Capacitación · Completar relevamiento | `Relevamiento.tsx`, `relevamiento/` | **Sí** |
 | Estadísticas/Informes | Ver métricas cursos | Estadísticas/Informes · Ver métricas cursos | `MetricasCursos.tsx`, `metricas/` | No |

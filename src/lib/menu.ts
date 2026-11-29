@@ -48,6 +48,13 @@ export const MODULOS: Modulo[] = [
     siempre: true,
   },
   {
+    id: "Personal",
+    titulo: "Personal",
+    descripcion: "Datos de agentes",
+    icono: "account-multiple-outline",
+    siempre: true,
+  },
+  {
     id: "Estadísticas/Informes",
     slug: "estadisticas",
     titulo: "Estadísticas/Informes",
