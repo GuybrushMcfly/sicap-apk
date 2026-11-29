@@ -43,6 +43,11 @@ Las pantallas que modifican datos escriben en la base real, también al probar c
 
 La app se identifica con el User-Agent `SICaP-App/1.0 (Android; Mobile)`.
 
+## Inscripciones y Editar comisiones
+
+- Se muestran hasta 40 tarjetas. Con más de 700 resultados no se muestra la lista y se pide usar filtros.
+- La app envía `maximo=700` a `/api/inscripciones/buscar` y `/api/comisiones/buscar`: el servidor corta ahí y no trae las filas de la base. Inscripciones controla además el largo en la app.
+
 ## Ver métricas cursos
 
 - Dos pestañas: **Resumen General** y **Comisiones INDEC**. Se eligen 1 o 2 años, sin ninguno cargado.

@@ -11,6 +11,9 @@ import type { Paleta, Tono } from "@/constants/colores";
 import { useEstilos } from "@/hooks/useTema";
 
 const LIMITE = 40;
+// Con mas resultados que esto no se muestra la lista: hay que filtrar mejor.
+// Se le pide al servidor, que ademas evita traerlos de la base
+const MAXIMO = 700;
 
 interface Inscripcion {
   id: string;
@@ -33,7 +36,7 @@ interface Inscripcion {
 
 interface Respuesta {
   data: Inscripcion[];
-  meta?: { message?: string };
+  meta?: { message?: string; warning?: string | null };
 }
 
 const FILTROS_VACIOS = { actividad: "", comision: "", fecha: "", agente: "" };
@@ -96,10 +99,18 @@ export function Inscripciones({ soloNuevas = false }: { soloNuevas?: boolean }) 
           fecha_insc: f.fecha,
           agente: limpiarTexto(f.agente),
           estado_insc: soloNuevas ? "Nueva" : "",
+          maximo: String(MAXIMO),
         })}`;
         const respuesta = await pedir<Respuesta>(ruta, "Error al buscar inscripciones");
-        setFilas(respuesta.data ?? []);
-        setAviso(respuesta.meta?.message ?? null);
+        const datos = respuesta.data ?? [];
+        // El largo se controla por si el servidor todavia no aplica el tope
+        const excedido = datos.length > MAXIMO || !!respuesta.meta?.warning;
+        setFilas(excedido ? [] : datos);
+        setAviso(
+          excedido ? `Se encontraron más de ${MAXIMO} inscripciones. Usá filtros más específicos.` : null
+        );
+        // Los filtros quedan a la vista para poder ajustarlos
+        if (excedido && !soloNuevas) setFiltrosAbiertos(true);
         setBuscado(true);
       } catch (e) {
         setError(mensajeDe(e));

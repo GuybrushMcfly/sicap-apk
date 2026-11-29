@@ -13,6 +13,11 @@ import type { Paleta, Tono } from "@/constants/colores";
 import { useEstilos } from "@/hooks/useTema";
 
 const LIMITE = 40;
+// Con mas resultados que esto el servidor no devuelve la lista: hay que filtrar mejor
+const MAXIMO = 700;
+
+// La respuesta es la lista, o solo el aviso cuando se supera el maximo
+type Respuesta = Comision[] | { meta?: { message?: string } };
 
 const FILTROS_VACIOS = {
   actividad: "",
@@ -58,6 +63,7 @@ export function EditarComisiones() {
   const [cargando, setCargando] = useState(false);
   const [buscado, setBuscado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
 
   // Catalogos de estados y modalidades
   useEffect(() => {
@@ -77,6 +83,7 @@ export function EditarComisiones() {
     async (f: typeof FILTROS_VACIOS) => {
       setCargando(true);
       setError(null);
+      setAviso(null);
       setAbierta(null);
       setFilas([]);
       try {
@@ -89,9 +96,16 @@ export function EditarComisiones() {
           fecha_cierre: f.cierre,
           // El servidor devuelve una fila de mas para saber si hay mas resultados
           limite: String(LIMITE),
+          maximo: String(MAXIMO),
         })}`;
-        const datos = await pedir<Comision[]>(ruta, "Error al buscar comisiones");
-        setFilas(Array.isArray(datos) ? datos : []);
+        const datos = await pedir<Respuesta>(ruta, "Error al buscar comisiones");
+        if (Array.isArray(datos)) {
+          setFilas(datos);
+        } else if (datos.meta?.message) {
+          setAviso(datos.meta.message);
+          // Los filtros quedan a la vista para poder ajustarlos
+          setFiltrosAbiertos(true);
+        }
         setBuscado(true);
       } catch (e) {
         setError(mensajeDe(e));
@@ -177,7 +191,8 @@ export function EditarComisiones() {
 
         {cargando && <Cargando />}
         {error && <Mensaje tipo="error" texto={error} />}
-        {buscado && !cargando && !error && (
+        {aviso && <Mensaje tipo="alerta" texto={aviso} />}
+        {buscado && !cargando && !error && !aviso && (
           <Mensaje texto={filas.length === 0 ? "No se encontraron comisiones con esos filtros." : resumen} />
         )}
 
