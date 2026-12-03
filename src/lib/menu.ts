@@ -55,6 +55,13 @@ export const MODULOS: Modulo[] = [
     siempre: true,
   },
   {
+    id: "Liquidacion HC",
+    titulo: "Liquidación HC",
+    descripcion: "Liquidaciones de horas cátedra",
+    icono: "wallet-outline",
+    siempre: true,
+  },
+  {
     id: "Estadísticas/Informes",
     slug: "estadisticas",
     titulo: "Estadísticas/Informes",
@@ -137,6 +144,14 @@ export const ACCIONES: Accion[] = [
     titulo: "Ver datos agentes",
     descripcion: "Datos y actividad de un agente",
     icono: "account-multiple-outline",
+  },
+  {
+    id: "ver-liquidaciones",
+    modulo: "Liquidacion HC",
+    accion: "Ver liquidaciones",
+    titulo: "Ver liquidaciones",
+    descripcion: "Montos de horas cátedra e informe PDF",
+    icono: "wallet-outline",
   },
   {
     id: "historial",

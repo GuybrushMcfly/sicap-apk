@@ -15,6 +15,7 @@ import { Relevamiento } from "@/pantallas/Relevamiento";
 import { UsoApps } from "@/pantallas/UsoApps";
 import { VerCreditos } from "@/pantallas/VerCreditos";
 import { VerDatosAgentes } from "@/pantallas/VerDatosAgentes";
+import { VerLiquidaciones } from "@/pantallas/VerLiquidaciones";
 import { VerPostulaciones } from "@/pantallas/VerPostulaciones";
 
 // Pantalla de cada accion del menu (id de src/lib/menu.ts)
@@ -26,6 +27,7 @@ const PANTALLAS: Record<string, ComponentType> = {
   "ver-postulaciones": VerPostulaciones,
   "ver-creditos": VerCreditos,
   "ver-datos-agentes": VerDatosAgentes,
+  "ver-liquidaciones": VerLiquidaciones,
   historial: Historial,
   relevamiento: Relevamiento,
   "metricas-cursos": MetricasCursos,

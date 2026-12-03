@@ -35,6 +35,7 @@ Repo hermano (carpeta `../sicap-next`). Es el **servidor** de la app: login, ses
 | `lib/relevamiento/{catalogo,reglas,types}.ts` | `src/lib/relevamiento/` |
 | Cálculos de "Ver métricas cursos" | `src/lib/metricas.ts` |
 | `lib/accesosMovil.ts` (títulos, orden, carpetas) | `src/lib/menu.ts` |
+| `calcularKpis()` y filtro por estado de Ver liquidaciones | `src/lib/liquidaciones.ts` |
 
 ## 3. Estructura
 
