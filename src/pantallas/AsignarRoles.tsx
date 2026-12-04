@@ -3,6 +3,7 @@ import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BuscadorPersona } from "@/components/BuscadorPersona";
+import { CodigoSeguridad } from "@/components/CodigoSeguridad";
 import { BotonIcono, Cargando, Mensaje } from "@/components/Controles";
 import { Tarjeta } from "@/components/Tarjeta";
 import type { Paleta } from "@/constants/colores";
@@ -49,6 +50,8 @@ export function AsignarRoles() {
   const [permisosAbiertos, setPermisosAbiertos] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [guardando, setGuardando] = useState(false);
+  // Guardar roles pide antes el código de la app autenticadora (igual que la web).
+  const [pidiendoCodigo, setPidiendoCodigo] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const limpiarPersona = () => {
@@ -122,20 +125,30 @@ export function AsignarRoles() {
       return siguiente;
     });
 
-  const guardar = async () => {
+  const guardar = () => {
     if (!usuarioId || !elegida) return;
+    setPidiendoCodigo(true);
+  };
+
+  // Devuelve un mensaje para la ventana del código (código incorrecto, etc.) o null si terminó.
+  const confirmarConCodigo = async (codigo: string): Promise<string | null> => {
+    if (!usuarioId || !elegida) return null;
     setGuardando(true);
     try {
       await pedir(API, "No se pudieron guardar los roles.", {
         usuario_id: usuarioId,
         roles: Array.from(marcados),
+        codigo,
       });
+      setPidiendoCodigo(false);
       setRoles((previos) => previos.map((r) => ({ ...r, asignado: marcados.has(r.id) })));
       Alert.alert("Roles actualizados", "Los roles se guardaron correctamente.");
       // Los permisos efectivos cambian con los roles
       await cargarPermisos(elegida.cuil).catch(() => {});
+      return null;
     } catch (e) {
-      Alert.alert("Error al guardar", mensajeDe(e));
+      // El error se muestra en la ventana: así se puede probar con otro código.
+      return mensajeDe(e);
     } finally {
       setGuardando(false);
     }
@@ -234,6 +247,12 @@ export function AsignarRoles() {
           </>
         )}
       </ScrollView>
+
+      <CodigoSeguridad
+        visible={pidiendoCodigo}
+        onCancelar={() => setPidiendoCodigo(false)}
+        onConfirmar={confirmarConCodigo}
+      />
 
       {gestionable && (
         <SafeAreaView edges={["bottom"]} style={styles.barra}>
