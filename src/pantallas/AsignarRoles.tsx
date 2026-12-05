@@ -14,8 +14,13 @@ import type { Persona } from "@/lib/personas";
 
 const API = "/api/config/gestionar-permisos";
 
+// Rol de Campus para Planta Permanente y la situación de revista que le corresponde
+const ROL_PP_CAMPUS = "USUARIO_PP_CAMPUS";
+const SITUACION_PP = "PLANTA PERMANENTE";
+
 interface Rol {
   id: string;
+  codigo: string;
   nombre: string;
   descripcion: string | null;
   asignado: boolean;
@@ -127,6 +132,22 @@ export function AsignarRoles() {
 
   const guardar = () => {
     if (!usuarioId || !elegida) return;
+
+    // Aviso (no bloquea): dar USUARIO_PP_CAMPUS a alguien que no es Planta Permanente.
+    // Solo cuando el rol se está agregando, no en cada guardado posterior.
+    const rolPP = roles.find((r) => r.codigo === ROL_PP_CAMPUS);
+    const situacion = elegida.situacion_revista?.trim() || "sin dato";
+    if (rolPP && !rolPP.asignado && marcados.has(rolPP.id) && situacion.toUpperCase() !== SITUACION_PP) {
+      Alert.alert(
+        "No es Planta Permanente",
+        `Le estás asignando USUARIO_PP_CAMPUS, pero su situación de revista es: ${situacion}. ¿Querés asignarlo igual?`,
+        [
+          { text: "Cancelar", style: "cancel" },
+          { text: "Asignar igual", onPress: () => setPidiendoCodigo(true) },
+        ]
+      );
+      return;
+    }
     setPidiendoCodigo(true);
   };
 

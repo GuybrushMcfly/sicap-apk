@@ -43,7 +43,7 @@ Las pantallas que modifican datos escriben en la base real, también al probar c
 | `/api/estadisticas/metricas-capacitaciones/resumen`, `comisiones-indec` | Ver métricas cursos |
 | `/api/zona-gestion/uso-apps/personas` | Uso de apps |
 | `/api/config/blanquear-password` | Blanquear password |
-| `/api/config/gestionar-permisos` | Asignar roles |
+| `/api/config/gestionar-permisos` | Asignar roles (desde 2026-12-04 el POST exige `codigo`, ver abajo) |
 
 La app se identifica con el User-Agent `SICaP-App/1.0 (Android; Mobile)`.
 
@@ -62,3 +62,10 @@ La app se identifica con el User-Agent `SICaP-App/1.0 (Android; Mobile)`.
 - Dos pestañas: **Resumen General** y **Comisiones INDEC**. Se eligen 1 o 2 años, sin ninguno cargado.
 - Resumen: variación en Actividades, Comisiones, Inscripciones, Vacantes y Capacitados (no en Únicos).
 - Comisiones INDEC: búsqueda por nombre de actividad (contiene, sin importar tildes), tarjetas de Actividades, Comisiones, Inscriptos y Capacitados, variación con 2 años y lista de comisiones (5 hasta tocar "Ver todas"). "Inscriptos" cuenta solo las inscripciones en estado Controlada.
+
+## Asignar roles
+
+- "Guardar roles" pide el **código de seguridad** (`CodigoSeguridad.tsx`, 6 números de la app autenticadora) y lo manda como `codigo` en el `POST`. Sin celular registrado, el servidor responde que se lo pida al administrador.
+- Al **agregar** `USUARIO_PP_CAMPUS` a alguien cuya situación de revista no es `PLANTA PERMANENTE`, aparece un aviso (`Alert`) con "Cancelar" / "Asignar igual"; no bloquea. No se repite si la persona ya tenía el rol. Misma regla que la web (`useGestionarPermisos.ts` en `sicap-next`).
+- `ADMIN_GESTION` y `SUPER_ADMIN` ya no llegan en la lista de roles: se asignan solo desde Supabase.
+- Publicado por EAS Update (sin APK nuevo) el 2026-12-04; el aviso de Planta Permanente, pendiente de publicar.

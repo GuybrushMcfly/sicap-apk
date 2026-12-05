@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Aviso, Boton, Campo } from "@/components/Formulario";
+import VerificacionHumana, { type VerificacionHumanaRef } from "@/components/VerificacionHumana";
 import { useSesion } from "@/contexts/Sesion";
 import { api, leerJson } from "@/lib/api";
 import { validarCuil } from "@/lib/cuil";
@@ -26,6 +27,8 @@ interface RespuestaLogin {
   error: string;
   intentosRestantes: number;
   requirePasswordChange: boolean;
+  /** El servidor rechazó la verificación "no soy un robot". */
+  turnstile: boolean;
 }
 
 const REQUISITOS = [
@@ -48,6 +51,45 @@ export default function Login() {
   const [cargando, setCargando] = useState(false);
   // CUIL con el ingreso por huella activado en este telefono
   const [cuilHuella, setCuilHuella] = useState<string | null>(null);
+  // Codigo de la verificacion "no soy un robot" que exige /api/login (un solo uso)
+  const [token, setToken] = useState<string | null>(null);
+  const [falloVerificacion, setFalloVerificacion] = useState(false);
+  const verificacion = useRef<VerificacionHumanaRef>(null);
+  // El mismo codigo en una ref, y quien lo espera (la huella se puede tocar antes de que llegue)
+  const tokenActual = useRef<string | null>(null);
+  const esperandoToken = useRef<((t: string | null) => void) | null>(null);
+
+  const recibirToken = (t: string | null) => {
+    tokenActual.current = t;
+    setToken(t);
+    if (t) {
+      setFalloVerificacion(false);
+      esperandoToken.current?.(t);
+      esperandoToken.current = null;
+    }
+  };
+
+  const avisarFalloVerificacion = () => {
+    setFalloVerificacion(true);
+    setError("No se pudo hacer la verificación de seguridad. Revisá la conexión y volvé a intentar.");
+    esperandoToken.current?.(null);
+    esperandoToken.current = null;
+  };
+
+  // Devuelve el codigo apenas este; null si la verificacion falla o tarda demasiado
+  const obtenerToken = () =>
+    tokenActual.current
+      ? Promise.resolve(tokenActual.current)
+      : new Promise<string | null>((resolver) => {
+          const limite = setTimeout(() => {
+            esperandoToken.current = null;
+            resolver(null);
+          }, 30000);
+          esperandoToken.current = (t) => {
+            clearTimeout(limite);
+            resolver(t);
+          };
+        });
 
   useEffect(() => {
     if (puedeUsarHuella()) cuilConHuella().then(setCuilHuella).catch(() => {});
@@ -59,17 +101,31 @@ export default function Login() {
   };
 
   const camposCompletos = cuil.length > 0 && clave.length > 0;
+  const verificando = token === null;
   const claveValida = REQUISITOS.every((r) => r.cumple(claveNueva));
   const coinciden = claveNueva.length > 0 && claveNueva === confirmacion;
 
   const enviarLogin = async (credenciales: Credenciales, conHuella: boolean) => {
     setCargando(true);
     try {
-      const res = await api("/api/login", { cuil: credenciales.cuil, password: credenciales.clave });
+      const token = await obtenerToken();
+      if (!token) {
+        setError("No se pudo hacer la verificación de seguridad. Revisá la conexión y volvé a intentar.");
+        return;
+      }
+      const res = await api("/api/login", {
+        cuil: credenciales.cuil,
+        password: credenciales.clave,
+        turnstileToken: token,
+      });
       const datos = await leerJson<RespuestaLogin>(res);
 
       if (!res.ok) {
-        if (conHuella && res.status === 401) {
+        // El codigo ya se uso: se pide uno nuevo para el proximo intento
+        verificacion.current?.reiniciar();
+        if (datos.turnstile) {
+          setError(datos.error || "No se pudo verificar que seas una persona. Volvé a intentar.");
+        } else if (conHuella && res.status === 401) {
           // Un solo intento: reintentar con la clave vieja suma para el bloqueo
           await olvidarHuella();
           setError("La contraseña guardada ya no sirve. Ingresá con tu contraseña para volver a activar la huella.");
@@ -102,6 +158,7 @@ export default function Login() {
       setClave("");
       iniciar();
     } catch {
+      verificacion.current?.reiniciar();
       setError("Error de conexión");
     } finally {
       setCargando(false);
@@ -125,6 +182,11 @@ export default function Login() {
     if (cargando) return;
     setError(null);
     setExito(null);
+    // Si fallo la verificacion, se vuelve a intentar mientras se lee la huella
+    if (falloVerificacion) {
+      setFalloVerificacion(false);
+      verificacion.current?.reiniciar();
+    }
 
     let guardada: Credenciales | null;
     try {
@@ -221,9 +283,25 @@ export default function Login() {
                 />
                 <Boton
                   pildora
-                  titulo={cargando ? "Ingresando..." : "Ingresar"}
-                  onPress={ingresar}
-                  deshabilitado={cargando || !camposCompletos}
+                  titulo={
+                    cargando
+                      ? "Ingresando..."
+                      : falloVerificacion
+                        ? "Reintentar verificación"
+                        : verificando && camposCompletos
+                          ? "Verificando..."
+                          : "Ingresar"
+                  }
+                  onPress={
+                    falloVerificacion
+                      ? () => {
+                          setFalloVerificacion(false);
+                          setError(null);
+                          verificacion.current?.reiniciar();
+                        }
+                      : ingresar
+                  }
+                  deshabilitado={cargando || (!falloVerificacion && (!camposCompletos || verificando))}
                 />
                 {cuilHuella && (
                   <View style={styles.huellaMarco}>
@@ -281,6 +359,12 @@ export default function Login() {
           <Text style={styles.pie}>DIRECCIÓN DE CAPACITACIÓN Y CARRERA{"\n"}DEL PERSONAL</Text>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <VerificacionHumana
+        ref={verificacion}
+        onToken={recibirToken}
+        onError={avisarFalloVerificacion}
+      />
     </SafeAreaView>
   );
 }

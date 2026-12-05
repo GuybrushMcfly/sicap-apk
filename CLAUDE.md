@@ -26,7 +26,7 @@ Repo hermano (carpeta `../sicap-next`). Es el **servidor** de la app: login, ses
 
 - Las pantallas de la app se programan acá; las API, allá (las exclusivas de la app en `app/api/app/`).
 - Un APK instalado no se actualiza con el deploy de la web: **no cambiar de forma incompatible** una respuesta que la app consume. La lista está en `.claude/specs/inventario.md` y en el `CLAUDE.md` de `sicap-next`.
-- Orden al publicar algo que toca los dos: primero `sicap-next`, después la app.
+- Orden al publicar algo que toca los dos: primero `sicap-next`, después la app. **Excepción:** si el servidor empieza a exigir un dato nuevo que la app manda (caso del código de seguridad, 2026-12-04), primero la app (el servidor viejo ignora el dato de más) y después `sicap-next`; al revés, la app vieja falla hasta recibir la actualización.
 - **Código copiado a mano** (si cambia allá, cambiarlo acá):
 
 | `sicap-next` | `sicap-apk` |
@@ -60,6 +60,10 @@ scripts/publicar.mjs  # Publica una actualización (EAS Update)
 - **Una sola sesión por usuario:** entrar en la app cierra la sesión web, y al revés.
 - El menú sale de `GET /api/app/menu`; solo se abren las acciones habilitadas.
 - **Huella** (`src/lib/huella.ts`): CUIL y contraseña quedan cifrados en el teléfono (`expo-secure-store` con `requireAuthentication`) y se usan con el login de siempre. Se ofrece después de entrar con contraseña; se activa y desactiva desde Perfil. Se borra si el login responde 401 (un solo intento, para no sumar al bloqueo), si hay que cambiar la contraseña o si cambian las huellas del teléfono.
+
+- **Código de seguridad (MFA, 2026-12-04):** "Guardar roles" en Asignar roles abre `src/components/CodigoSeguridad.tsx`, que pide el código de 6 números de la app autenticadora (Google o Microsoft Authenticator) y lo manda en el mismo pedido de guardar (`codigo`); lo verifica `sicap-next`. Un código incorrecto se muestra dentro de la ventana para probar con el siguiente. El celular no se registra desde la app: lo hace el administrador con `npm run registrar-celular` en `sicap-next`. No confundir con la **huella** del login, que solo guarda la contraseña en el teléfono y no reemplaza al código.
+
+- **Verificación "no soy un robot" (Cloudflare Turnstile, 2026-12-05):** `/api/login` exige un código de Turnstile cuando en Vercel está cargada `TURNSTILE_SECRET_KEY`. La app lo obtiene con `src/components/VerificacionHumana.tsx`: una vista web (`react-native-webview`) oculta que carga `/verificacion-app` de `sicap-next` (Cloudflare solo muestra el widget en el dominio de SICaP) y le pasa el código; se manda como `turnstileToken`. Casi nunca se ve; si Cloudflare pide un clic, aparece como cartel "Verificación de seguridad". Cada código sirve una vez: tras cada intento se pide otro (`reiniciar()`). Mientras no hay código, el botón dice "Verificando..." y la huella espera; si falla, el botón pasa a "Reintentar verificación". **`react-native-webview` es nativo: hace falta compilar e instalar un APK nuevo, no alcanza con una actualización (EAS Update).** Ninguna clave en la app: el widget usa la clave del sitio, que vive en `sicap-next`.
 
 ## 5. Diseño
 
